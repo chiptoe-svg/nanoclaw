@@ -604,7 +604,14 @@ describe('retried calls', () => {
     await rpc('setState', ['k', 'v'], { requestId: 'req-cccccccc' });
     await rpc('setState', ['k', 'v']);
     await rpc('setState', ['k', 'v']);
-    expect(calls).toEqual(['writeMessageOut', 'getDestinations', 'getDestinations', 'setState', 'setState', 'setState']);
+    expect(calls).toEqual([
+      'writeMessageOut',
+      'getDestinations',
+      'getDestinations',
+      'setState',
+      'setState',
+      'setState',
+    ]);
   });
 
   it('keeps replies per session', async () => {
