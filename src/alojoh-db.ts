@@ -91,15 +91,13 @@ export function postExists(id: string): boolean {
 
 export function getLatestPostId(): string | null {
   const row = getAlojohDb().prepare('SELECT id FROM x_posts ORDER BY created_at DESC LIMIT 1').get() as
-    | { id: string }
-    | undefined;
+    { id: string } | undefined;
   return row?.id ?? null;
 }
 
 export function getEarliestPostDate(): string | null {
   const row = getAlojohDb().prepare('SELECT created_at FROM x_posts ORDER BY created_at ASC LIMIT 1').get() as
-    | { created_at: string }
-    | undefined;
+    { created_at: string } | undefined;
   return row?.created_at ?? null;
 }
 
@@ -239,8 +237,7 @@ export function getTopTickers(limit = 20): Array<{ ticker: string; count: number
 
 export function getAlojohState(key: string): string | null {
   const row = getAlojohDb().prepare('SELECT value FROM alojoh_state WHERE key = ?').get(key) as
-    | { value: string }
-    | undefined;
+    { value: string } | undefined;
   return row?.value ?? null;
 }
 
