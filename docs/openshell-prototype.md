@@ -52,7 +52,7 @@ keeps an already-running Docker container until it exits.
 ## Host setup (macOS, Apple silicon)
 
 - OpenShell v0.1.9 via its installer (Homebrew formula, launchd
-  `homebrew.mxcl.openshell`, gateway `https://localhost:17670`, mTLS).
+  `sh.brew.openshell` (`homebrew.mxcl.openshell` before Homebrew 7), gateway `https://localhost:17670`, mTLS).
 - `~/.config/openshell/gateway.env`: `OPENSHELL_TELEMETRY_ENABLED=false`.
 - `~/.config/openshell/gateway.toml`: `compute_driver = "vm"`, VM
   `enable_bind_mounts = true`, `allow_driver_config = true`, resource admission

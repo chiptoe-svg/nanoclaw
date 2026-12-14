@@ -50,7 +50,7 @@ Tell the user to set up OpenShell once on this Mac (Apple silicon), if it is
 not running yet:
 
 1. Install OpenShell with its installer (Homebrew formula; it runs the gateway
-   as the launchd service `homebrew.mxcl.openshell` at `https://localhost:17670`).
+   as the launchd service `sh.brew.openshell` (`homebrew.mxcl.openshell` before Homebrew 7) at `https://localhost:17670`).
 2. `brew install e2fsprogs` (the VM driver builds ext4 disks).
 3. In `~/.config/openshell/gateway.toml`: `compute_driver = "vm"`; in the VM
    section `enable_bind_mounts = true` and `allow_driver_config = true`; turn
