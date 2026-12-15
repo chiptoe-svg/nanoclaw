@@ -34,6 +34,7 @@ import { validateRuntimeName } from './cli.js';
 import { readApprovedEndpoints, readOperatorAllow, type ApprovedEndpoint } from './openshell/approved-endpoints.js';
 import { OPENSHELL_EVICT_IDLE_SECONDS, OPENSHELL_IDLE_STOP_SECONDS, OPENSHELL_SIZES } from './openshell/config.js';
 import { stopIdleSessions, type IdleProbe } from './openshell/idle-stop.js';
+import { pruneImageCache } from './openshell/image-prune.js';
 import { startForwarder, type Forwarder } from './openshell/forwarder.js';
 import {
   RUNNER_LOG,
@@ -75,6 +76,7 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 const CREATE_TIMEOUT_MS = 240_000;
 const LINT_TIMEOUT_MS = 15_000;
 const IDLE_CHECK_MS = 30_000;
+const PRUNE_CHECK_MS = 30 * 60_000;
 /** Old CLIs reject the unknown subcommand at argument parsing. */
 const LINT_MISSING = /unrecognized subcommand|unknown (sub)?command|invalid subcommand|unexpected argument 'lint'/i;
 const FORWARD_ANNOTATION = 'nanoclaw-forward';
@@ -133,6 +135,8 @@ export interface OpenShellDriverOptions extends MountPolicy {
   idleStopMs?: number;
   /** Test seam. */
   idleProbe?: IdleProbe;
+  /** The vm driver's state dir; set, stale rootfs caches under it are pruned. */
+  vmStateDir?: string;
 }
 
 interface SandboxDoc {
@@ -215,6 +219,7 @@ export class OpenShellSessionDriver implements SessionDriver {
   #forwarder: Promise<Forwarder> | null = null;
   #lintUnsupported = false;
   #lastIdleCheck = 0;
+  #lastPruneCheck = 0;
 
   constructor(private readonly opts: OpenShellDriverOptions) {
     this.#cli = opts.cli ?? realOpenShellCli();
@@ -478,6 +483,7 @@ export class OpenShellSessionDriver implements SessionDriver {
     }
     watch.seen = next;
     this.#checkIdle(next.values());
+    this.#checkPrune();
     this.#schedulePoll(installSlug, watch, this.#pollMs);
   }
 
@@ -551,6 +557,26 @@ export class OpenShellSessionDriver implements SessionDriver {
     this.#lastIdleCheck = now;
     const live = [...observed].filter((o) => o.phase === 'running').map((o) => o.key);
     if (live.length > 0) void stopIdleSessions(live, idleMs, this.opts.idleProbe);
+  }
+
+  /** At most every PRUNE_CHECK_MS, rides the watch poll; never blocks it. */
+  #checkPrune(): void {
+    const stateDir = this.opts.vmStateDir;
+    const now = Date.now();
+    if (!stateDir || now - this.#lastPruneCheck < PRUNE_CHECK_MS) return;
+    this.#lastPruneCheck = now;
+    void this.#cli
+      .run(['--version'])
+      .then((out) => {
+        const version = /(\d+\.\d+\.\d+)/.exec(out)?.[1];
+        if (!version) return;
+        pruneImageCache({
+          stateDir,
+          version,
+          recordFile: path.join(path.dirname(this.opts.stagingRoot), 'openshell-image-prune.json'),
+        });
+      })
+      .catch((err) => log.warn('OpenShell: image cache prune failed', { err }));
   }
 
   async #get(name: string): Promise<SandboxDoc | null> {
