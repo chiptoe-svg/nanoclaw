@@ -577,6 +577,11 @@ export function translateSpec(spec: SessionSpec, opts: TranslateOptions): Sandbo
     ...(specKeys.has('AGENT_BROWSER_ARGS')
       ? []
       : [`export AGENT_BROWSER_ARGS=${shellQuote('--no-sandbox,--no-zygote')}`]),
+    // Claude Code's telemetry and error reports go to hosts the policy denies,
+    // and every denial would become an approval card.
+    ...['DISABLE_TELEMETRY', 'DISABLE_ERROR_REPORTING']
+      .filter((key) => !specKeys.has(key))
+      .map((key) => `export ${key}=1`),
     ...(opts.evictIdleSeconds && opts.evictIdleSeconds > 0 ? [cacheEvictor(opts.evictIdleSeconds)] : []),
   ];
   prelude.push(...relocated.map((r) => link(r.guestPath, r.containerPath)));

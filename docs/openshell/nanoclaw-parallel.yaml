@@ -1,0 +1,20 @@
+id: nanoclaw-parallel
+display_name: NanoClaw Parallel (search MCP)
+description: Parallel API key for the search MCP server Claude Code connects to
+category: agent
+credentials:
+  - name: api_key
+    description: Parallel API key
+    env_vars: [PARALLEL_API_KEY]
+    required: true
+    auth_style: bearer
+    header_name: Authorization
+endpoints:
+  - host: search-mcp.parallel.ai
+    port: 443
+    protocol: rest
+    access: read-write
+    enforcement: enforce
+binaries:
+  # Claude Code opens the HTTP MCP connection itself; the glob survives upgrades.
+  - /pnpm/global/*/.pnpm/@anthropic-ai+claude-code@*/node_modules/@anthropic-ai/claude-code/bin/claude.exe

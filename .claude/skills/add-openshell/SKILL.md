@@ -95,6 +95,8 @@ payload/src/drivers/openshell/fake-openshell.ts -> src/drivers/openshell/fake-op
 payload/src/drivers/openshell/forwarder.ts -> src/drivers/openshell/forwarder.ts
 payload/src/drivers/openshell/idle-stop.ts -> src/drivers/openshell/idle-stop.ts
 payload/src/drivers/openshell/idle-stop.test.ts -> src/drivers/openshell/idle-stop.test.ts
+payload/src/drivers/openshell/image-prune.ts -> src/drivers/openshell/image-prune.ts
+payload/src/drivers/openshell/image-prune.test.ts -> src/drivers/openshell/image-prune.test.ts
 payload/src/drivers/openshell/register.ts -> src/drivers/openshell/register.ts
 payload/src/drivers/openshell/register.test.ts -> src/drivers/openshell/register.test.ts
 payload/src/drivers/openshell/translate.ts -> src/drivers/openshell/translate.ts

@@ -23,6 +23,7 @@ import { OpenShellSessionDriver } from '../openshell-driver.js';
 import type { MountPolicy, SessionDriver } from '../types.js';
 import { withOpenShellGroups } from './composite.js';
 import { OPENSHELL_FORWARD_PORT, OPENSHELL_GROUPS } from './config.js';
+import { defaultVmStateDir } from './image-prune.js';
 
 export const OPENSHELL_DRIVER_KIND = 'openshell';
 /** The driver every group not listed in NANOCLAW_OPENSHELL_GROUPS keeps. */
@@ -40,6 +41,7 @@ export function createOpenShellDriver(policy: MountPolicy): SessionDriver {
         ...policy,
         forwardPort: OPENSHELL_FORWARD_PORT,
         stagingRoot: path.join(policy.dataRoot, 'openshell-staging'),
+        vmStateDir: defaultVmStateDir(),
       }),
   );
 }
