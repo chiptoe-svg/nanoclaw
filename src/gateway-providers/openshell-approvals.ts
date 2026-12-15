@@ -67,8 +67,9 @@ export interface DenialEvent {
   reason: string;
 }
 
+// 0.1.12 inserts `[policy:- engine:opa]` before the reason; other bracketed tags are skipped.
 const DENIAL_LINE =
-  /^\[(\d+(?:\.\d+)?)\]\s+\[sandbox\]\s+\[OCSF\s*\]\s+\[ocsf\]\s+NET:OPEN\s+\[[A-Z]+\]\s+DENIED\s+(\S+?)(?:\(\d+\))?\s+->\s+(\S+):(\d{1,5})\s+\[reason:([a-z0-9_]+)\]/;
+  /^\[(\d+(?:\.\d+)?)\]\s+\[sandbox\]\s+\[OCSF\s*\]\s+\[ocsf\]\s+NET:OPEN\s+\[[A-Z]+\]\s+DENIED\s+(\S+?)(?:\(\d+\))?\s+->\s+(\S+):(\d{1,5})(?:\s+\[(?!reason:)[^\]]*\])*\s+\[reason:([a-z0-9_]+)\]/;
 
 /** One `openshell logs` line → a policy denial, or null for anything else. */
 export function parseDenialLine(line: string): DenialEvent | null {

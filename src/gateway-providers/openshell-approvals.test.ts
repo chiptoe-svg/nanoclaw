@@ -51,6 +51,14 @@ describe('parseDenialLine', () => {
     ).toMatchObject({ binary: '/usr/local/bin/bun', host: 'example.org', port: 8443 });
   });
 
+  it('reads the 0.1.12 line, which tags the policy engine before the reason', () => {
+    expect(
+      parseDenialLine(
+        '[1797343939.729] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(3343) -> example.com:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]',
+      ),
+    ).toMatchObject({ binary: '/usr/bin/curl', host: 'example.com', port: 443 });
+  });
+
   it('ignores everything else, including denials that are not "no policy allows it"', () => {
     for (const line of REAL_NOISE) expect(parseDenialLine(line)).toBeNull();
     expect(parseDenialLine(REAL_DENY.replace('transparent_tcp_policy_denied', 'ssrf_private_ip'))).toBeNull();
