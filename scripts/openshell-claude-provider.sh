@@ -12,11 +12,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 profile="$root/docs/openshell/nanoclaw-claude.yaml"
 
 [ -t 0 ] || { echo "Run this in an interactive terminal (it reads the token from the keyboard)." >&2; exit 1; }
-# Since 0.1.12, lint rejects a profile id that is already registered, so an
-# existing profile is refreshed with update instead.
-if openshell profile describe nanoclaw-claude >/dev/null 2>&1; then
-  openshell profile update -f "$profile" nanoclaw-claude >/dev/null
-else
+# Since 0.1.12, lint rejects a profile id that is already registered, so only
+# lint and import when the profile is missing.
+if ! openshell profile describe nanoclaw-claude >/dev/null 2>&1; then
   openshell profile lint -f "$profile" >/dev/null
   openshell profile import -f "$profile"
 fi
